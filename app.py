@@ -33,11 +33,11 @@ def login():
         'response_type': 'code',
         'client_id': XERO_CLIENT_ID,
         'redirect_uri': XERO_REDIRECT_URI,
-        'scope': 'offline_access accounting',
         'state': state
     }
 
     auth_url = f"{XERO_AUTH_URL}?{urlencode(params)}"
+    print(f"DEBUG: Redirecting to {auth_url}")
     return redirect(auth_url)
 
 @app.route('/callback')
