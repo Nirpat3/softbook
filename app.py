@@ -1,10 +1,11 @@
 import os
 import json
+import uuid
 from flask import Flask, render_template, request, redirect, session, jsonify
-from requests_oauthlib import OAuth2Session
 from dotenv import load_dotenv
 import requests
 from datetime import datetime
+from urllib.parse import urlencode
 
 load_dotenv()
 
@@ -25,14 +26,19 @@ def index():
 
 @app.route('/login')
 def login():
-    xero = OAuth2Session(
-        client_id=XERO_CLIENT_ID,
-        redirect_uri=XERO_REDIRECT_URI,
-        scope=['offline_access', 'accounting']
-    )
-    authorization_url, state = xero.authorization_url(XERO_AUTH_URL)
+    state = str(uuid.uuid4())
     session['oauth_state'] = state
-    return redirect(authorization_url)
+
+    params = {
+        'response_type': 'code',
+        'client_id': XERO_CLIENT_ID,
+        'redirect_uri': XERO_REDIRECT_URI,
+        'scope': 'offline_access accounting',
+        'state': state
+    }
+
+    auth_url = f"{XERO_AUTH_URL}?{urlencode(params)}"
+    return redirect(auth_url)
 
 @app.route('/callback')
 def callback():
