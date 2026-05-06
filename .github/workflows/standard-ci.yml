@@ -3,7 +3,7 @@ name: Standard CI
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [main, master, develop]
 
 jobs:
   validate:
@@ -36,6 +36,12 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
           pip install pytest || true
+
+      - name: Validate Claims JSON
+        run: |
+          if [ -f .claims/claims.json ]; then
+            jq . .claims/claims.json >/dev/null
+          fi
 
       - name: Run tests
         run: |
