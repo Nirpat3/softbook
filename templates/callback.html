@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Xero Connected</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .container {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            max-width: 600px;
+            width: 90%;
+        }
+        h1 {
+            color: #333;
+            margin-top: 0;
+            text-align: center;
+        }
+        .success-icon {
+            width: 60px;
+            height: 60px;
+            background: #10b981;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            color: white;
+            font-size: 32px;
+        }
+        .credentials {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        .credential-item {
+            margin: 15px 0;
+        }
+        .credential-label {
+            font-size: 12px;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 5px;
+        }
+        .credential-value {
+            font-family: 'Courier New', monospace;
+            background: white;
+            padding: 10px;
+            border-radius: 6px;
+            border: 1px solid #ddd;
+            word-break: break-all;
+            font-size: 13px;
+            color: #333;
+        }
+        .copy-btn {
+            float: right;
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        .copy-btn:hover {
+            background: #764ba2;
+        }
+        .info {
+            background: #e0e7ff;
+            border-left: 4px solid #667eea;
+            padding: 12px;
+            border-radius: 4px;
+            margin: 20px 0;
+            font-size: 14px;
+            color: #333;
+        }
+        .next-steps {
+            margin: 30px 0;
+            padding: 20px;
+            background: #f0f9ff;
+            border-radius: 8px;
+            border-left: 4px solid #0284c7;
+        }
+        .next-steps h3 {
+            margin-top: 0;
+            color: #0284c7;
+        }
+        .next-steps ol {
+            margin: 10px 0;
+            padding-left: 20px;
+        }
+        .next-steps li {
+            margin: 8px 0;
+            font-size: 14px;
+        }
+        a {
+            color: #667eea;
+            text-decoration: none;
+        }
+        a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="success-icon">✓</div>
+        <h1>Xero Connected!</h1>
+
+        <div class="info">
+            ✓ Your Xero account has been successfully authorized.
+        </div>
+
+        <div class="credentials">
+            <div class="credential-item">
+                <div class="credential-label">
+                    Access Token
+                    <button class="copy-btn" onclick="copyToClipboard('accessToken')">Copy</button>
+                </div>
+                <div class="credential-value" id="accessToken">{{ access_token }}</div>
+            </div>
+
+            <div style="clear: both;"></div>
+
+            <div class="credential-item">
+                <div class="credential-label">
+                    Tenant ID
+                    <button class="copy-btn" onclick="copyToClipboard('tenantId')">Copy</button>
+                </div>
+                <div class="credential-value" id="tenantId">{{ tenant_id }}</div>
+            </div>
+
+            <div style="clear: both;"></div>
+
+            <div class="credential-item">
+                <div class="credential-label">
+                    Refresh Token
+                    <button class="copy-btn" onclick="copyToClipboard('refreshToken')">Copy</button>
+                </div>
+                <div class="credential-value" id="refreshToken">{{ refresh_token }}</div>
+            </div>
+        </div>
+
+        <div class="next-steps">
+            <h3>Next Steps</h3>
+            <ol>
+                <li><strong>Copy the credentials above</strong> — You'll need them to configure your Xero connector</li>
+                <li><strong>Go to Shreai connector settings</strong> and paste:
+                    <ul>
+                        <li>Tenant ID in the "Tenant ID" field</li>
+                        <li>Access Token in the "Access Token" field</li>
+                        <li>Refresh Token in the "Refresh Token" field</li>
+                    </ul>
+                </li>
+                <li><strong>Test the connection</strong> in the Shreai connector UI</li>
+                <li><strong>Set up data sync</strong> for invoices, contacts, and accounts</li>
+            </ol>
+        </div>
+
+        <p style="text-align: center; color: #666; font-size: 14px;">
+            <a href="/">← Back to home</a>
+        </p>
+    </div>
+
+    <script>
+        function copyToClipboard(elementId) {
+            const element = document.getElementById(elementId);
+            const text = element.textContent;
+            navigator.clipboard.writeText(text).then(() => {
+                const button = event.target;
+                const originalText = button.textContent;
+                button.textContent = 'Copied!';
+                setTimeout(() => {
+                    button.textContent = originalText;
+                }, 2000);
+            });
+        }
+    </script>
+</body>
+</html>
