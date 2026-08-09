@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>System Status</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 0; background: #f5f7fb; color: #1f2937; }
+    .wrap { max-width: 1100px; margin: 20px auto; padding: 0 12px; }
+    .top { display: flex; justify-content: space-between; align-items: center; }
+    .card { background: #fff; border: 1px solid #d1d5db; border-radius: 10px; padding: 14px; margin-top: 12px; }
+    .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    .k { background: #fff; border: 1px solid #d1d5db; border-radius: 10px; padding: 12px; }
+    .k .l { font-size: 12px; color: #6b7280; }
+    .k .v { font-size: 22px; font-weight: 700; margin-top: 5px; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { font-size: 12px; text-align: left; border-bottom: 1px solid #e5e7eb; padding: 8px; vertical-align: top; }
+    th { background: #f9fafb; }
+    .ok { color: #166534; font-weight: 700; }
+    .bad { color: #991b1b; font-weight: 700; }
+    @media (max-width: 900px) { .kpis { grid-template-columns: repeat(2, 1fr); } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <h2>System Health & Login Audit</h2>
+      <div>
+        <a href="/dashboard">Dashboard</a>
+        <button id="btn-reconnect" style="margin-left:8px;">Reconnect</button>
+        <button id="btn-disconnect" style="margin-left:8px;">Disconnect</button>
+      </div>
+    </div>
+
+    <div class="kpis" id="kpis"></div>
+
+    <div class="card">
+      <h3>Connection Details</h3>
+      <pre id="conn" style="white-space: pre-wrap; font-size: 12px;"></pre>
+    </div>
+
+    <div class="card">
+      <h3>Recent Login Audit</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Time (UTC)</th><th>Event</th><th>Status</th><th>IP</th><th>Org</th><th>User-Agent</th><th>Details</th>
+          </tr>
+        </thead>
+        <tbody id="audit-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    let csrfToken = null;
+
+    function esc(s) {
+      return String(s || '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+    }
+
+    async function loadCsrf() {
+      const r = await fetch('/api/csrf-token');
+      if (!r.ok) return;
+      const j = await r.json();
+      csrfToken = j.csrf_token || null;
+    }
+
+    async function load() {
+      const [hRes, aRes] = await Promise.all([
+        fetch('/api/health/status'),
+        fetch('/api/audit/logins?limit=100'),
+      ]);
+
+      const h = await hRes.json();
+      const a = await aRes.json();
+
+      const okClass = h.connection_ok ? 'ok' : 'bad';
+      document.getElementById('kpis').innerHTML = `
+        <div class="k"><div class="l">Connection</div><div class="v ${okClass}">${h.connection_ok ? 'OK' : 'DOWN'}</div></div>
+        <div class="k"><div class="l">Connections</div><div class="v">${h.connections_count || 0}</div></div>
+        <div class="k"><div class="l">Auth Failures (24h)</div><div class="v">${h.recent_auth_failures_24h || 0}</div></div>
+        <div class="k"><div class="l">Disconnect Signals (24h)</div><div class="v">${h.disconnect_signals_24h || 0}</div></div>
+      `;
+
+      document.getElementById('conn').textContent = JSON.stringify({
+        timestamp: h.timestamp,
+        tenant_id: h.tenant_id,
+        errors: h.errors,
+        connections: h.connections || []
+      }, null, 2);
+
+      const items = a.items || [];
+      document.getElementById('audit-body').innerHTML = items.map(i => `
+        <tr>
+          <td>${esc(i.created_at)}</td>
+          <td>${esc(i.event_type)}</td>
+          <td>${esc(i.status)}</td>
+          <td>${esc(i.ip_address)}</td>
+          <td>${esc(i.org_id || '-')}</td>
+          <td>${esc(i.user_agent || '-')}</td>
+          <td><pre style="margin:0;white-space:pre-wrap;">${esc(JSON.stringify(i.details || {}))}</pre></td>
+        </tr>
+      `).join('') || '<tr><td colspan="7">No audit records.</td></tr>';
+    }
+
+    document.getElementById('btn-reconnect').addEventListener('click', () => {
+      window.location.href = '/reconnect';
+    });
+
+    document.getElementById('btn-disconnect').addEventListener('click', async () => {
+      if (!confirm('Disconnect Xero session now?')) return;
+      const r = await fetch('/disconnect', {
+        method: 'POST',
+        headers: { 'X-CSRF-Token': csrfToken || '' }
+      });
+      if (r.ok) {
+        alert('Disconnected');
+        await load();
+        return;
+      }
+      const j = await r.json().catch(() => ({}));
+      alert('Disconnect failed: ' + (j.error || r.status));
+    });
+
+    loadCsrf().then(load);
+    setInterval(load, 30000);
+  </script>
+</body>
+</html>

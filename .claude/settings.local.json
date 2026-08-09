@@ -1,0 +1,18 @@
+{
+  "permissions": {
+    "allow": [
+      "mcp__mcp-registry__search_mcp_registry",
+      "mcp__mcp-registry__list_connectors",
+      "Bash(pip install *)",
+      "Bash(python3 -m pip install -q -r /Users/aibot/Documents/Projects/Rulebook/requirements.txt)",
+      "Bash(python3 -m pip install --user -q -r /Users/aibot/Documents/Projects/Rulebook/requirements.txt)",
+      "Bash(git init *)",
+      "Bash(git config *)",
+      "Bash(git add *)",
+      "Bash(git commit *)",
+      "Bash(awk '{print $2}')",
+      "Bash(xargs kill *)",
+      "mcp__Claude_in_Chrome__tabs_context_mcp"
+    ]
+  }
+}
